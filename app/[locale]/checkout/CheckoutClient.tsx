@@ -2550,6 +2550,9 @@ export default function CheckoutClient({
                   currency:
                     "eur",
 
+                  // Preserve the customer's selected checkout language for the confirmation email.
+                  locale,
+
                   customerEmail:
                     email.trim(),
 

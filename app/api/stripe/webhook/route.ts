@@ -2790,289 +2790,723 @@ async function sendOwnerEmail(
   );
 }
 
+const NEXA_CUSTOMER_EMAIL_COPY = {
+  "en": {
+    "title": "Booking confirmed",
+    "sub": "Your booking is confirmed. We look forward to welcoming you to Mallorca.",
+    "hi": "Hi",
+    "thank": "Thank you for choosing",
+    "here": "Here are the details of your upcoming ride.",
+    "ref": "BOOKING REFERENCE",
+    "details": "Booking details",
+    "booked": "BOOKED VEHICLE",
+    "scooter": "scooter",
+    "days": "day rental",
+    "pickup": "Pickup",
+    "return": "Return",
+    "location": "Location",
+    "office": "Magaluf office",
+    "map": "View pickup location · Google Maps",
+    "payment": "Payment summary",
+    "rental": "Rental total",
+    "paid": "Paid online",
+    "before": "Before your ride",
+    "docs": "Bring your original valid driving licence and passport or national ID.",
+    "deposit": "A refundable €150 security deposit per scooter is handled at pickup, separately from the rental payment.",
+    "questions": "Questions? Just reply to this email.",
+    "soon": "We look forward to seeing you soon.",
+    "team": "NEXA Rentals Team",
+    "deliverytitle": "Delivery booking confirmed",
+    "deliverySub": "Your scooter delivery is confirmed. We look forward to welcoming you to Mallorca.",
+    "deliveryIntro": "Here are your delivery and rental details.",
+    "delivery": "Delivery",
+    "collection": "Collection",
+    "deliveryTo": "Delivery to",
+    "collectionFrom": "Collection from",
+    "sameAddress": "Same delivery address",
+    "trafficA": "Your selected delivery time is",
+    "trafficB": "Please allow approximately 10–15 minutes earlier or later due to traffic conditions.",
+    "trafficC": "We aim to arrive at your scheduled time.",
+    "deliveryCharge": "Delivery charge",
+    "collectionCharge": "Collection charge",
+    "free": "Free",
+    "handover": "A refundable €150 security deposit per scooter is handled at scooter handover, separately from the rental payment.",
+    "arrive": "We look forward to meeting you at your selected delivery location."
+  },
+  "es": {
+    "title": "Reserva confirmada",
+    "sub": "Tu reserva está confirmada. Te esperamos en Mallorca.",
+    "hi": "Hola",
+    "thank": "Gracias por elegir",
+    "here": "Estos son los detalles de tu próximo viaje.",
+    "ref": "REFERENCIA DE RESERVA",
+    "details": "Detalles de la reserva",
+    "booked": "VEHÍCULO RESERVADO",
+    "scooter": "scooter",
+    "days": "día(s) de alquiler",
+    "pickup": "Recogida",
+    "return": "Devolución",
+    "location": "Ubicación",
+    "office": "oficina de Magaluf",
+    "map": "Ver ubicación de recogida · Google Maps",
+    "payment": "Resumen de pago",
+    "rental": "Total del alquiler",
+    "paid": "Pagado online",
+    "before": "Antes de tu viaje",
+    "docs": "Trae tu permiso de conducir original y válido, y tu pasaporte o DNI.",
+    "deposit": "Se requiere una fianza reembolsable de 150 € por scooter al recogerlo, independiente del pago del alquiler.",
+    "questions": "¿Dudas? Responde a este correo.",
+    "soon": "Te esperamos pronto.",
+    "team": "Equipo de NEXA Rentals",
+    "deliverytitle": "Reserva con entrega confirmada",
+    "deliverySub": "La entrega de tu scooter está confirmada. Te esperamos en Mallorca.",
+    "deliveryIntro": "Estos son los detalles de tu entrega y alquiler.",
+    "delivery": "Entrega",
+    "collection": "Recogida",
+    "deliveryTo": "Entregar en",
+    "collectionFrom": "Recoger en",
+    "sameAddress": "Misma dirección de entrega",
+    "trafficA": "La hora de entrega seleccionada es",
+    "trafficB": "Por el tráfico, podemos llegar unos 10–15 minutos antes o después.",
+    "trafficC": "Intentaremos llegar a la hora prevista.",
+    "deliveryCharge": "Coste de entrega",
+    "collectionCharge": "Coste de recogida",
+    "free": "Gratis",
+    "handover": "Se requiere una fianza reembolsable de 150 € por scooter al entregarlo, independiente del alquiler.",
+    "arrive": "Nos vemos en el lugar de entrega elegido."
+  },
+  "de": {
+    "title": "Buchung bestätigt",
+    "sub": "Deine Buchung ist bestätigt. Wir freuen uns, dich auf Mallorca zu begrüßen.",
+    "hi": "Hallo",
+    "thank": "Vielen Dank, dass du dich für",
+    "here": "Hier sind die Details deiner Fahrt.",
+    "ref": "BUCHUNGSREFERENZ",
+    "details": "Buchungsdetails",
+    "booked": "GEBUCHTES FAHRZEUG",
+    "scooter": "Scooter",
+    "days": "Miettag(e)",
+    "pickup": "Abholung",
+    "return": "Rückgabe",
+    "location": "Standort",
+    "office": "Büro in Magaluf",
+    "map": "Abholort in Google Maps anzeigen",
+    "payment": "Zahlungsübersicht",
+    "rental": "Mietbetrag gesamt",
+    "paid": "Online bezahlt",
+    "before": "Vor deiner Fahrt",
+    "docs": "Bitte bring deinen gültigen Originalführerschein und Reisepass oder Personalausweis mit.",
+    "deposit": "Bei der Übergabe wird eine erstattbare Kaution von 150 € pro Scooter fällig, getrennt vom Mietpreis.",
+    "questions": "Fragen? Antworte einfach auf diese E-Mail.",
+    "soon": "Wir freuen uns auf dich.",
+    "team": "NEXA Rentals Team",
+    "deliverytitle": "Lieferbuchung bestätigt",
+    "deliverySub": "Deine Scooter-Lieferung ist bestätigt. Wir freuen uns auf dich auf Mallorca.",
+    "deliveryIntro": "Hier sind deine Liefer- und Mietdetails.",
+    "delivery": "Lieferung",
+    "collection": "Abholung",
+    "deliveryTo": "Lieferung an",
+    "collectionFrom": "Abholung von",
+    "sameAddress": "Gleiche Lieferadresse",
+    "trafficA": "Deine gewählte Lieferzeit ist",
+    "trafficB": "Verkehrsbedingt kann die Ankunft etwa 10–15 Minuten früher oder später sein.",
+    "trafficC": "Wir bemühen uns, pünktlich zu sein.",
+    "deliveryCharge": "Liefergebühr",
+    "collectionCharge": "Abholgebühr",
+    "free": "Kostenlos",
+    "handover": "Die erstattbare Kaution von 150 € pro Scooter wird bei der Übergabe erhoben, getrennt vom Mietpreis.",
+    "arrive": "Wir sehen uns am gewählten Lieferort."
+  },
+  "fr": {
+    "title": "Réservation confirmée",
+    "sub": "Votre réservation est confirmée. Nous serons ravis de vous accueillir à Majorque.",
+    "hi": "Bonjour",
+    "thank": "Merci d’avoir choisi",
+    "here": "Voici les détails de votre location.",
+    "ref": "RÉFÉRENCE DE RÉSERVATION",
+    "details": "Détails de la réservation",
+    "booked": "VÉHICULE RÉSERVÉ",
+    "scooter": "scooter",
+    "days": "jour(s) de location",
+    "pickup": "Retrait",
+    "return": "Retour",
+    "location": "Lieu",
+    "office": "agence de Magaluf",
+    "map": "Voir le lieu de retrait · Google Maps",
+    "payment": "Récapitulatif du paiement",
+    "rental": "Total de la location",
+    "paid": "Payé en ligne",
+    "before": "Avant votre départ",
+    "docs": "Apportez votre permis de conduire original en cours de validité et votre passeport ou carte d’identité.",
+    "deposit": "Une caution remboursable de 150 € par scooter sera demandée au retrait, séparément du paiement de la location.",
+    "questions": "Des questions ? Répondez à cet e-mail.",
+    "soon": "À très bientôt.",
+    "team": "Équipe NEXA Rentals",
+    "deliverytitle": "Livraison confirmée",
+    "deliverySub": "La livraison de votre scooter est confirmée. Nous serons ravis de vous accueillir à Majorque.",
+    "deliveryIntro": "Voici les détails de votre livraison et location.",
+    "delivery": "Livraison",
+    "collection": "Récupération",
+    "deliveryTo": "Livraison à",
+    "collectionFrom": "Récupération à",
+    "sameAddress": "Même adresse que la livraison",
+    "trafficA": "Votre heure de livraison choisie est",
+    "trafficB": "Selon la circulation, nous pouvons arriver environ 10 à 15 minutes avant ou après.",
+    "trafficC": "Nous ferons notre possible pour arriver à l’heure prévue.",
+    "deliveryCharge": "Frais de livraison",
+    "collectionCharge": "Frais de récupération",
+    "free": "Gratuit",
+    "handover": "La caution remboursable de 150 € par scooter est demandée lors de la remise, séparément du paiement de la location.",
+    "arrive": "À bientôt à l’adresse de livraison choisie."
+  },
+  "it": {
+    "title": "Prenotazione confermata",
+    "sub": "La tua prenotazione è confermata. Ti aspettiamo a Maiorca.",
+    "hi": "Ciao",
+    "thank": "Grazie per aver scelto",
+    "here": "Ecco i dettagli del tuo noleggio.",
+    "ref": "RIFERIMENTO PRENOTAZIONE",
+    "details": "Dettagli prenotazione",
+    "booked": "VEICOLO PRENOTATO",
+    "scooter": "scooter",
+    "days": "giorno/i di noleggio",
+    "pickup": "Ritiro",
+    "return": "Restituzione",
+    "location": "Luogo",
+    "office": "ufficio di Magaluf",
+    "map": "Vedi luogo di ritiro · Google Maps",
+    "payment": "Riepilogo pagamento",
+    "rental": "Totale noleggio",
+    "paid": "Pagato online",
+    "before": "Prima di partire",
+    "docs": "Porta la patente originale valida e il passaporto o documento d’identità.",
+    "deposit": "È richiesto un deposito cauzionale rimborsabile di 150 € per scooter al ritiro, separato dal pagamento del noleggio.",
+    "questions": "Domande? Rispondi a questa email.",
+    "soon": "A presto.",
+    "team": "Team NEXA Rentals",
+    "deliverytitle": "Prenotazione con consegna confermata",
+    "deliverySub": "La consegna del tuo scooter è confermata. Ti aspettiamo a Maiorca.",
+    "deliveryIntro": "Ecco i dettagli della consegna e del noleggio.",
+    "delivery": "Consegna",
+    "collection": "Ritiro",
+    "deliveryTo": "Consegna a",
+    "collectionFrom": "Ritiro da",
+    "sameAddress": "Stesso indirizzo della consegna",
+    "trafficA": "L’orario di consegna scelto è",
+    "trafficB": "A causa del traffico potremmo arrivare circa 10–15 minuti prima o dopo.",
+    "trafficC": "Faremo il possibile per arrivare all’orario previsto.",
+    "deliveryCharge": "Costo consegna",
+    "collectionCharge": "Costo ritiro",
+    "free": "Gratis",
+    "handover": "Il deposito cauzionale rimborsabile di 150 € per scooter viene richiesto alla consegna, separatamente dal noleggio.",
+    "arrive": "Ci vediamo all’indirizzo scelto."
+  },
+  "nl": {
+    "title": "Boeking bevestigd",
+    "sub": "Je boeking is bevestigd. We verwelkomen je graag op Mallorca.",
+    "hi": "Hallo",
+    "thank": "Bedankt dat je voor",
+    "here": "Hier zijn de gegevens van je rit.",
+    "ref": "BOEKINGSREFERENTIE",
+    "details": "Boekingsgegevens",
+    "booked": "GEBOEKT VOERTUIG",
+    "scooter": "scooter",
+    "days": "huurdag(en)",
+    "pickup": "Ophalen",
+    "return": "Terugbrengen",
+    "location": "Locatie",
+    "office": "kantoor Magaluf",
+    "map": "Ophaallocatie bekijken · Google Maps",
+    "payment": "Betalingsoverzicht",
+    "rental": "Totaal huur",
+    "paid": "Online betaald",
+    "before": "Voor je rit",
+    "docs": "Neem je originele geldige rijbewijs en paspoort of identiteitskaart mee.",
+    "deposit": "Bij het ophalen betaal je een terugbetaalbare borg van €150 per scooter, los van de huurbetaling.",
+    "questions": "Vragen? Beantwoord deze e-mail.",
+    "soon": "Tot binnenkort.",
+    "team": "NEXA Rentals Team",
+    "deliverytitle": "Bezorgboeking bevestigd",
+    "deliverySub": "De bezorging van je scooter is bevestigd. We zien je graag op Mallorca.",
+    "deliveryIntro": "Hier zijn je bezorg- en huurgegevens.",
+    "delivery": "Bezorging",
+    "collection": "Ophalen",
+    "deliveryTo": "Bezorgadres",
+    "collectionFrom": "Ophaaladres",
+    "sameAddress": "Hetzelfde bezorgadres",
+    "trafficA": "Je gekozen bezorgtijd is",
+    "trafficB": "Door verkeer kunnen we ongeveer 10–15 minuten eerder of later aankomen.",
+    "trafficC": "We streven ernaar op tijd te zijn.",
+    "deliveryCharge": "Bezorgkosten",
+    "collectionCharge": "Ophaalkosten",
+    "free": "Gratis",
+    "handover": "De terugbetaalbare borg van €150 per scooter wordt bij overdracht betaald, los van de huur.",
+    "arrive": "Tot op het gekozen bezorgadres."
+  },
+  "pl": {
+    "title": "Rezerwacja potwierdzona",
+    "sub": "Twoja rezerwacja została potwierdzona. Do zobaczenia na Majorce.",
+    "hi": "Cześć",
+    "thank": "Dziękujemy za wybranie",
+    "here": "Oto szczegóły Twojego wynajmu.",
+    "ref": "NUMER REZERWACJI",
+    "details": "Szczegóły rezerwacji",
+    "booked": "ZAREZERWOWANY POJAZD",
+    "scooter": "skuter",
+    "days": "dzień/dni wynajmu",
+    "pickup": "Odbiór",
+    "return": "Zwrot",
+    "location": "Lokalizacja",
+    "office": "biuro w Magaluf",
+    "map": "Zobacz miejsce odbioru · Google Maps",
+    "payment": "Podsumowanie płatności",
+    "rental": "Łączny koszt wynajmu",
+    "paid": "Zapłacono online",
+    "before": "Przed jazdą",
+    "docs": "Zabierz oryginał ważnego prawa jazdy oraz paszport lub dowód osobisty.",
+    "deposit": "Przy odbiorze wymagana jest zwrotna kaucja 150 € za skuter, oddzielnie od opłaty za wynajem.",
+    "questions": "Pytania? Odpowiedz na tę wiadomość.",
+    "soon": "Do zobaczenia wkrótce.",
+    "team": "Zespół NEXA Rentals",
+    "deliverytitle": "Rezerwacja z dostawą potwierdzona",
+    "deliverySub": "Dostawa skutera została potwierdzona. Do zobaczenia na Majorce.",
+    "deliveryIntro": "Oto szczegóły dostawy i wynajmu.",
+    "delivery": "Dostawa",
+    "collection": "Odbiór",
+    "deliveryTo": "Dostawa do",
+    "collectionFrom": "Odbiór z",
+    "sameAddress": "Ten sam adres dostawy",
+    "trafficA": "Wybrana godzina dostawy to",
+    "trafficB": "Z powodu ruchu drogowego możemy przyjechać około 10–15 minut wcześniej lub później.",
+    "trafficC": "Postaramy się dotrzeć o wybranej godzinie.",
+    "deliveryCharge": "Opłata za dostawę",
+    "collectionCharge": "Opłata za odbiór",
+    "free": "Gratis",
+    "handover": "Zwrotna kaucja 150 € za skuter jest pobierana przy przekazaniu, niezależnie od opłaty za wynajem.",
+    "arrive": "Do zobaczenia w wybranym miejscu dostawy."
+  },
+  "pt": {
+    "title": "Reserva confirmada",
+    "sub": "A sua reserva está confirmada. Esperamos recebê-lo em Maiorca.",
+    "hi": "Olá",
+    "thank": "Obrigado por escolher",
+    "here": "Aqui estão os detalhes do seu aluguer.",
+    "ref": "REFERÊNCIA DA RESERVA",
+    "details": "Detalhes da reserva",
+    "booked": "VEÍCULO RESERVADO",
+    "scooter": "scooter",
+    "days": "dia(s) de aluguer",
+    "pickup": "Levantamento",
+    "return": "Devolução",
+    "location": "Localização",
+    "office": "escritório de Magaluf",
+    "map": "Ver local de levantamento · Google Maps",
+    "payment": "Resumo do pagamento",
+    "rental": "Total do aluguer",
+    "paid": "Pago online",
+    "before": "Antes da viagem",
+    "docs": "Traga a carta de condução original válida e o passaporte ou cartão de cidadão.",
+    "deposit": "É necessária uma caução reembolsável de 150 € por scooter na entrega, separada do pagamento do aluguer.",
+    "questions": "Dúvidas? Responda a este e-mail.",
+    "soon": "Até breve.",
+    "team": "Equipa NEXA Rentals",
+    "deliverytitle": "Reserva com entrega confirmada",
+    "deliverySub": "A entrega da sua scooter está confirmada. Até breve em Maiorca.",
+    "deliveryIntro": "Aqui estão os detalhes da entrega e aluguer.",
+    "delivery": "Entrega",
+    "collection": "Recolha",
+    "deliveryTo": "Entregar em",
+    "collectionFrom": "Recolher em",
+    "sameAddress": "Mesmo endereço de entrega",
+    "trafficA": "A hora de entrega selecionada é",
+    "trafficB": "O trânsito pode causar uma chegada cerca de 10–15 minutos antes ou depois.",
+    "trafficC": "Tentaremos chegar à hora prevista.",
+    "deliveryCharge": "Taxa de entrega",
+    "collectionCharge": "Taxa de recolha",
+    "free": "Grátis",
+    "handover": "A caução reembolsável de 150 € por scooter é cobrada no momento da entrega, separada do aluguer.",
+    "arrive": "Até breve no local de entrega escolhido."
+  },
+  "sv": {
+    "title": "Bokning bekräftad",
+    "sub": "Din bokning är bekräftad. Vi ser fram emot att välkomna dig till Mallorca.",
+    "hi": "Hej",
+    "thank": "Tack för att du valde",
+    "here": "Här är detaljerna för din resa.",
+    "ref": "BOKNINGSREFERENS",
+    "details": "Bokningsuppgifter",
+    "booked": "BOKAT FORDON",
+    "scooter": "skoter",
+    "days": "hyresdag(ar)",
+    "pickup": "Hämtning",
+    "return": "Återlämning",
+    "location": "Plats",
+    "office": "kontoret i Magaluf",
+    "map": "Visa hämtningsplats · Google Maps",
+    "payment": "Betalningsöversikt",
+    "rental": "Totalt hyresbelopp",
+    "paid": "Betalt online",
+    "before": "Inför din resa",
+    "docs": "Ta med ditt giltiga körkort i original samt pass eller nationellt ID-kort.",
+    "deposit": "En återbetalningsbar deposition på 150 € per skoter betalas vid hämtning, separat från hyran.",
+    "questions": "Frågor? Svara på detta mejl.",
+    "soon": "Vi ses snart.",
+    "team": "NEXA Rentals Team",
+    "deliverytitle": "Leveransbokning bekräftad",
+    "deliverySub": "Din skoterleverans är bekräftad. Vi ses på Mallorca.",
+    "deliveryIntro": "Här är dina leverans- och hyresuppgifter.",
+    "delivery": "Leverans",
+    "collection": "Upphämtning",
+    "deliveryTo": "Leverans till",
+    "collectionFrom": "Upphämtning från",
+    "sameAddress": "Samma leveransadress",
+    "trafficA": "Din valda leveranstid är",
+    "trafficB": "Trafiken kan göra att vi anländer cirka 10–15 minuter tidigare eller senare.",
+    "trafficC": "Vi siktar på den avtalade tiden.",
+    "deliveryCharge": "Leveransavgift",
+    "collectionCharge": "Upphämtningsavgift",
+    "free": "Gratis",
+    "handover": "En återbetalningsbar deposition på 150 € per skoter betalas vid överlämning, separat från hyran.",
+    "arrive": "Vi ses på den valda leveransplatsen."
+  },
+  "da": {
+    "title": "Booking bekræftet",
+    "sub": "Din booking er bekræftet. Vi glæder os til at byde dig velkommen på Mallorca.",
+    "hi": "Hej",
+    "thank": "Tak fordi du valgte",
+    "here": "Her er oplysningerne om din tur.",
+    "ref": "BOOKINGREFERENCE",
+    "details": "Bookingoplysninger",
+    "booked": "BOOKET KØRETØJ",
+    "scooter": "scooter",
+    "days": "lejedag(e)",
+    "pickup": "Afhentning",
+    "return": "Aflevering",
+    "location": "Sted",
+    "office": "kontoret i Magaluf",
+    "map": "Se afhentningssted · Google Maps",
+    "payment": "Betalingsoversigt",
+    "rental": "Samlet leje",
+    "paid": "Betalt online",
+    "before": "Før din tur",
+    "docs": "Medbring dit originale gyldige kørekort og pas eller nationalt ID-kort.",
+    "deposit": "Der betales et refunderbart depositum på 150 € pr. scooter ved afhentning, separat fra lejen.",
+    "questions": "Spørgsmål? Svar på denne e-mail.",
+    "soon": "Vi glæder os til at se dig.",
+    "team": "NEXA Rentals Team",
+    "deliverytitle": "Leveringsbooking bekræftet",
+    "deliverySub": "Din scooterlevering er bekræftet. Vi ses på Mallorca.",
+    "deliveryIntro": "Her er dine leverings- og lejeoplysninger.",
+    "delivery": "Levering",
+    "collection": "Afhentning",
+    "deliveryTo": "Levering til",
+    "collectionFrom": "Afhentning fra",
+    "sameAddress": "Samme leveringsadresse",
+    "trafficA": "Din valgte leveringstid er",
+    "trafficB": "Trafik kan betyde ankomst cirka 10–15 minutter tidligere eller senere.",
+    "trafficC": "Vi sigter mod det aftalte tidspunkt.",
+    "deliveryCharge": "Leveringsgebyr",
+    "collectionCharge": "Afhentningsgebyr",
+    "free": "Gratis",
+    "handover": "Refunderbart depositum på 150 € pr. scooter betales ved overdragelsen, separat fra lejen.",
+    "arrive": "Vi ses på den valgte leveringsadresse."
+  },
+  "no": {
+    "title": "Bestilling bekreftet",
+    "sub": "Bestillingen din er bekreftet. Vi gleder oss til å ønske deg velkommen til Mallorca.",
+    "hi": "Hei",
+    "thank": "Takk for at du valgte",
+    "here": "Her er detaljene for turen din.",
+    "ref": "BESTILLINGSREFERANSE",
+    "details": "Bestillingsdetaljer",
+    "booked": "BESTILT KJØRETØY",
+    "scooter": "scooter",
+    "days": "leiedag(er)",
+    "pickup": "Henting",
+    "return": "Retur",
+    "location": "Sted",
+    "office": "kontoret i Magaluf",
+    "map": "Se hentested · Google Maps",
+    "payment": "Betalingsoversikt",
+    "rental": "Total leie",
+    "paid": "Betalt på nett",
+    "before": "Før turen",
+    "docs": "Ta med gyldig originalt førerkort og pass eller nasjonalt ID-kort.",
+    "deposit": "Et refunderbart depositum på 150 € per scooter betales ved henting, separat fra leien.",
+    "questions": "Spørsmål? Svar på denne e-posten.",
+    "soon": "Vi sees snart.",
+    "team": "NEXA Rentals Team",
+    "deliverytitle": "Leveringsbestilling bekreftet",
+    "deliverySub": "Scooterleveringen din er bekreftet. Vi sees på Mallorca.",
+    "deliveryIntro": "Her er leverings- og leiedetaljene dine.",
+    "delivery": "Levering",
+    "collection": "Henting",
+    "deliveryTo": "Levering til",
+    "collectionFrom": "Henting fra",
+    "sameAddress": "Samme leveringsadresse",
+    "trafficA": "Din valgte leveringstid er",
+    "trafficB": "Trafikk kan føre til ankomst omtrent 10–15 minutter før eller etter.",
+    "trafficC": "Vi forsøker å komme til avtalt tid.",
+    "deliveryCharge": "Leveringsgebyr",
+    "collectionCharge": "Hentegebyr",
+    "free": "Gratis",
+    "handover": "Et refunderbart depositum på 150 € per scooter betales ved overlevering, separat fra leien.",
+    "arrive": "Vi sees på den valgte leveringsadressen."
+  },
+  "cs": {
+    "title": "Rezervace potvrzena",
+    "sub": "Vaše rezervace je potvrzena. Těšíme se na vás na Mallorce.",
+    "hi": "Dobrý den",
+    "thank": "Děkujeme, že jste si vybrali",
+    "here": "Zde jsou podrobnosti vaší jízdy.",
+    "ref": "ČÍSLO REZERVACE",
+    "details": "Podrobnosti rezervace",
+    "booked": "REZERVOVANÉ VOZIDLO",
+    "scooter": "skútr",
+    "days": "den/dnů pronájmu",
+    "pickup": "Vyzvednutí",
+    "return": "Vrácení",
+    "location": "Místo",
+    "office": "kancelář v Magalufu",
+    "map": "Zobrazit místo vyzvednutí · Google Maps",
+    "payment": "Přehled platby",
+    "rental": "Celkem za pronájem",
+    "paid": "Zaplaceno online",
+    "before": "Před jízdou",
+    "docs": "Přineste platný originál řidičského průkazu a pas nebo občanský průkaz.",
+    "deposit": "Při převzetí je požadována vratná kauce 150 € za skútr, odděleně od platby za pronájem.",
+    "questions": "Dotazy? Odpovězte na tento e-mail.",
+    "soon": "Brzy na viděnou.",
+    "team": "Tým NEXA Rentals",
+    "deliverytitle": "Rezervace s doručením potvrzena",
+    "deliverySub": "Doručení skútru je potvrzeno. Těšíme se na vás na Mallorce.",
+    "deliveryIntro": "Zde jsou informace o doručení a pronájmu.",
+    "delivery": "Doručení",
+    "collection": "Vyzvednutí",
+    "deliveryTo": "Doručení na",
+    "collectionFrom": "Vyzvednutí z",
+    "sameAddress": "Stejná adresa doručení",
+    "trafficA": "Vybraný čas doručení je",
+    "trafficB": "Kvůli dopravě můžeme přijet přibližně o 10–15 minut dříve nebo později.",
+    "trafficC": "Pokusíme se dorazit v plánovaném čase.",
+    "deliveryCharge": "Poplatek za doručení",
+    "collectionCharge": "Poplatek za vyzvednutí",
+    "free": "Zdarma",
+    "handover": "Vratná kauce 150 € za skútr se hradí při předání, odděleně od ceny pronájmu.",
+    "arrive": "Těšíme se na vás na zvoleném místě doručení."
+  },
+  "uk": {
+    "title": "Бронювання підтверджено",
+    "sub": "Ваше бронювання підтверджено. Чекаємо на вас на Майорці.",
+    "hi": "Вітаємо",
+    "thank": "Дякуємо, що обрали",
+    "here": "Ось деталі вашої поїздки.",
+    "ref": "НОМЕР БРОНЮВАННЯ",
+    "details": "Деталі бронювання",
+    "booked": "ЗАБРОНЬОВАНИЙ ТРАНСПОРТ",
+    "scooter": "скутер",
+    "days": "день/днів оренди",
+    "pickup": "Отримання",
+    "return": "Повернення",
+    "location": "Місце",
+    "office": "офіс у Магалуфі",
+    "map": "Переглянути місце отримання · Google Maps",
+    "payment": "Підсумок оплати",
+    "rental": "Загальна вартість оренди",
+    "paid": "Сплачено онлайн",
+    "before": "Перед поїздкою",
+    "docs": "Візьміть оригінал дійсного водійського посвідчення та паспорт або ID-картку.",
+    "deposit": "Під час отримання необхідна поворотна застава 150 € за скутер, окремо від орендної плати.",
+    "questions": "Питання? Відповідайте на цей лист.",
+    "soon": "До скорої зустрічі.",
+    "team": "Команда NEXA Rentals",
+    "deliverytitle": "Доставку підтверджено",
+    "deliverySub": "Доставку вашого скутера підтверджено. До зустрічі на Майорці.",
+    "deliveryIntro": "Ось деталі доставки й оренди.",
+    "delivery": "Доставка",
+    "collection": "Забір",
+    "deliveryTo": "Доставити до",
+    "collectionFrom": "Забрати з",
+    "sameAddress": "Та сама адреса доставки",
+    "trafficA": "Обраний час доставки:",
+    "trafficB": "Через дорожній рух ми можемо прибути приблизно на 10–15 хвилин раніше або пізніше.",
+    "trafficC": "Намагатимемося прибути вчасно.",
+    "deliveryCharge": "Вартість доставки",
+    "collectionCharge": "Вартість забору",
+    "free": "Безкоштовно",
+    "handover": "Поворотна застава 150 € за скутер сплачується під час передачі, окремо від оренди.",
+    "arrive": "До зустрічі за обраною адресою доставки."
+  }
+} as const;
+
+function getNexaCustomerEmailLocale(metadata: Stripe.Metadata) {
+  const candidate = metadataText(metadata, "booking_locale", "customer_locale", "locale", "language", "lang").trim().toLowerCase().split(/[-_]/)[0];
+  return Object.prototype.hasOwnProperty.call(NEXA_CUSTOMER_EMAIL_COPY,candidate) ? candidate as keyof typeof NEXA_CUSTOMER_EMAIL_COPY : "en";
+}
+function formatNexaEmailDate(value:string,locale:string) {
+  const m = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return formatDate(value);
+  const d = new Date(Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])));
+  if (Number.isNaN(d.getTime()) || d.getUTCFullYear()!==Number(m[1]) || d.getUTCMonth()!==Number(m[2])-1 || d.getUTCDate()!==Number(m[3])) return formatDate(value);
+  try { return new Intl.DateTimeFormat(locale,{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(d); } catch { return formatDate(value); }
+}
+function nexaVehicleImage(fleetGroup:string,vehicleName:string) {
+  const normalized = (fleetGroup+" "+vehicleName).toLowerCase();
+  // These are the exact public image paths already used by CheckoutClient.tsx.
+  if (normalized.includes("kymco") || normalized.includes("sky town") || normalized.includes("skytown")) return "https://www.nexarentals.es/images/kymcocheckout.png";
+  if (normalized.includes("symphony") || normalized.includes("sym_") || normalized.includes("sym ")) return "https://www.nexarentals.es/images/checkouts2.png";
+  if (normalized.includes("liberty") || normalized.includes("piaggio")) return "https://www.nexarentals.es/images/nexapiaggio.png";
+  return "";
+}
+
 async function sendCustomerEmail(
-  pi:
-    Stripe.PaymentIntent,
-  verification:
-    VerificationBundle,
-  deliveryDetails:
-    DeliveryDetails | null
+  pi: Stripe.PaymentIntent,
+  verification: VerificationBundle,
+  deliveryDetails: DeliveryDetails | null
 ) {
-  const metadata =
-    pi.metadata ||
-    {};
+  const metadata = pi.metadata || {};
+  const customerEmail = metadataText(metadata,"customer_email");
+  if (!customerEmail) { console.warn("CUSTOMER EMAIL MISSING:",pi.id); return; }
+  const resend = getResendClient();
+  const payment = getPaymentSummary(pi);
+  const currency = cleanCurrency(pi.currency);
+  const locale = getNexaCustomerEmailLocale(metadata);
+  const t = NEXA_CUSTOMER_EMAIL_COPY[locale];
+  const quantity = normalizeQuantity(metadataText(metadata,"quantity"));
+  const bookingId = getBookingId(pi);
+  const customerName = metadataText(metadata,"customer_name") || "there";
+  const vehicleName = getPublicVehicleName(pi);
+  const planLabel = metadataText(metadata,"plan") || `${metadataText(metadata,"days") || "-"} ${t.days}`;
+  const deliveryMethod = deliveryDetails?.serviceMethod === "airport_delivery" ? "Palma de Mallorca Airport" : t.delivery;
+  const imageUrl = nexaVehicleImage(getFleetGroup(pi),vehicleName);
+  const vehicleImageHtml = imageUrl ? `<img class="vehicle-image" src="${safeText(imageUrl)}" width="154" alt="${safeText(vehicleName)}" style="width:154px;max-width:100%;height:auto;display:block;border:0;" />` : "";
+  const line = (label: string, value: string, last = false) => `
+    <tr><td width="33%" style="width:33%;font-size:14px;color:#7c7c7c;padding:10px 0;vertical-align:top;${last ? "" : "border-bottom:1px solid #e7e7e7;"}">${safeText(label)}</td>
+    <td align="right" style="font-size:14px;color:#242424;line-height:1.4;padding:10px 0;overflow-wrap:anywhere;${last ? "" : "border-bottom:1px solid #e7e7e7;"}">${value}</td></tr>`;
+  const row = (label: string, value: string, last = false) => `
+    <tr><td style="color:${last ? "#242424" : "#7a7a7a"};font-size:14px;${last ? "font-weight:600;" : ""}padding:${last ? "11px" : "10px"} 0;border-top:1px solid #e7e7e7;${last ? "border-bottom:1px solid #e7e7e7;" : ""}">${safeText(label)}</td>
+    <td align="right" style="font-size:${last ? "16px" : "14px"};color:#242424;${last ? "font-weight:600;" : ""}padding:${last ? "11px" : "10px"} 0;border-top:1px solid #e7e7e7;${last ? "border-bottom:1px solid #e7e7e7;" : ""}">${safeText(value)}</td></tr>`;
+  const pickupValue = `${safeText(formatNexaEmailDate(metadataText(metadata,"pickup_date"),locale))} · ${safeText(metadataText(metadata,"pickup_time") || "-")}`;
+  const returnValue = `${safeText(formatNexaEmailDate(metadataText(metadata,"dropoff_date"),locale))} · ${safeText(metadataText(metadata,"dropoff_time") || "-")}`;
+  const deliveryTime = deliveryDetails?.deliveryTime || metadataText(metadata,"pickup_time") || "-";
+  const collectionTime = deliveryDetails?.collectionTime || deliveryDetails?.officeReturnTime || metadataText(metadata,"dropoff_time") || "-";
+  const deliveryValue = `${safeText(formatNexaEmailDate(metadataText(metadata,"pickup_date"),locale))} · ${safeText(deliveryTime)}`;
+  const collectionValue = `${safeText(formatNexaEmailDate(metadataText(metadata,"dropoff_date"),locale))} · ${safeText(collectionTime)}`;
+  const destinationName = deliveryDetails?.serviceMethod === "airport_delivery" ? "Palma de Mallorca Airport" : deliveryDetails?.destinationKind === "hotel" ? deliveryDetails.hotelName : "";
+  const address = deliveryDetails?.deliveryAddress || deliveryDetails?.hotelAddress || deliveryDetails?.airbnbAddress || "";
+  const room = deliveryDetails?.hotelRoom ? ` · ${safeText(deliveryDetails.hotelRoom)}` : "";
+  const destination = [destinationName, address].filter(Boolean).map((part)=>safeText(part)).join("<br />") + (room ? `<br /><span style="color:#888;font-size:12px;">${room}</span>` : "");
+  const collectionFromOffice = deliveryDetails?.airportReturnMethod === "office" || (deliveryDetails?.officeReturnTime && !deliveryDetails?.collectionTime);
+  const detailRows = deliveryDetails
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${line(t.delivery,deliveryValue)}
+        ${line(collectionFromOffice ? t.return : t.collection,collectionFromOffice ? returnValue : collectionValue)}
+        ${line(t.deliveryTo,destination || safeText(deliveryDetails.deliveryArea || "-"))}
+        ${line(t.collectionFrom,safeText(collectionFromOffice ? "NEXA Rentals · Magaluf" : t.sameAddress),true)}
+      </table>
+      <p style="font-size:13px;line-height:1.55;color:#757575;margin:9px 0 0;">${safeText(t.trafficA)} <strong style="color:#2b2b2b;font-weight:600;">${safeText(deliveryTime)}</strong>. ${safeText(t.trafficB)} ${safeText(t.trafficC)}</p>`
+    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${line(t.pickup,pickupValue)}
+        ${line(t.return,returnValue)}
+        ${line(t.location,`NEXA Rentals · ${safeText(t.office)}<br /><span style="color:#888;font-size:12px;">Carrer Galeón 13, Magaluf</span>`,true)}
+      </table>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:11px 0 3px;">
+        <a href="https://maps.app.goo.gl/GhkgjNk72jRC1vus8" target="_blank" style="background:#151515;color:#ffffff;text-decoration:none;display:inline-block;font-size:13px;font-weight:600;letter-spacing:.15px;padding:11px 22px;">${safeText(t.map)}</a>
+      </td></tr></table>`;
+  const rentalCents = deliveryDetails ? deliveryDetails.rentalAmountCents : payment.totalAmount;
+  const money = (cents:number) => `${moneyFromCents(cents)} ${currency}`;
+  const paymentRows = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+    ${row(t.rental,money(rentalCents))}
+    ${deliveryDetails ? row(t.deliveryCharge,deliveryDetails.deliveryFeeCents === 0 ? t.free : money(deliveryDetails.deliveryFeeCents)) : ""}
+    ${deliveryDetails ? row(t.collectionCharge,deliveryDetails.collectionFeeCents === 0 ? t.free : money(deliveryDetails.collectionFeeCents)) : ""}
+    ${row(t.paid,money(payment.amountPaid),payment.remainingAmount === 0)}
+    ${payment.remainingAmount > 0 ? row("Outstanding rental balance",money(payment.remainingAmount),true) : ""}
+  </table>`;
 
-  const customerEmail =
-    metadataText(
-      metadata,
-      "customer_email"
-    );
-
-  if (
-    !customerEmail
-  ) {
-    console.warn(
-      "CUSTOMER EMAIL MISSING:",
-      pi.id
-    );
-
-    return;
+  // Booking quantity is the verified final quantity; do not expose rejected driver records to customers.
+  const html = `<!DOCTYPE html>
+<html lang="${safeText(locale)}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>NEXA Rentals — ${safeText(deliveryDetails ? t.deliverytitle : t.title)}</title>
+<style>
+  @media only screen and (max-width:620px){
+    .outer{padding:0!important;background:#ffffff!important}
+    .email{width:100%!important;max-width:100%!important}
+    .gutter{padding-left:22px!important;padding-right:22px!important}
+    .hero-title{font-size:27px!important}
+    .vehicle-image{width:145px!important;max-width:100%!important}
+    .scooter-td{width:44%!important}
+    .small{font-size:12px!important}
   }
-
-  const resend =
-    getResendClient();
-
-  const payment =
-    getPaymentSummary(
-      pi
-    );
-
-  const currency =
-    cleanCurrency(
-      pi.currency
-    );
-
-  const quantity =
-    normalizeQuantity(
-      metadataText(
-        metadata,
-        "quantity"
-      )
-    );
-
-  const paymentMessage =
-    payment.fullyPaid
-      ? `
-        <p style="color:#15803d;">
-          <b>Your complete rental amount has been paid online.</b>
-          No rental balance remains to be paid at pickup.
-        </p>
-      `
-      : `
-        <p>
-          <b>Remaining rental amount due at pickup:</b>
-          ${moneyFromCents(
-            payment.remainingAmount
-          )} ${currency}
-        </p>
-      `;
-
-  const quantityAdjustmentMessage =
-    verification
-      .requestedQuantity >
-    quantity
-      ? `
-        <div style="background:#eff6ff;border:1px solid #60a5fa;padding:12px;border-radius:10px;margin:14px 0;">
-          You originally requested
-          <b>${verification.requestedQuantity} scooters</b>.
-          Your final confirmed booking contains
-          <b>${quantity} scooters</b> based on the completed driver verification.
-        </div>
-      `
-      : "";
-
-  const {
-    data,
-    error,
-  } =
-    await resend
-      .emails
-      .send({
-        from:
-          `Nexa Rentals <${getFromEmail()}>`,
-
-        to:
-          customerEmail,
-
-        subject:
-          deliveryDetails
-            ? "✅ Your Nexa Rentals delivery booking is confirmed"
-            : "✅ Your Nexa Rentals booking is confirmed",
-
-        html: `
-          <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111;">
-            <h2 style="color:#f97316;">
-              Your booking is confirmed ✅
-            </h2>
-
-            <p>
-              Hi ${safeText(
-                metadataText(
-                  metadata,
-                  "customer_name"
-                )
-              )},
-            </p>
-
-            <p>
-              Thank you for choosing <b>Nexa Rentals</b>.
-              Your payment was successful and your booking is confirmed.
-            </p>
-
-            ${quantityAdjustmentMessage}
-
-            <hr/>
-
-            <h3>Booking details</h3>
-
-            <p><b>Booking ID:</b> ${safeText(
-              getBookingId(
-                pi
-              )
-            )}</p>
-
-            <p><b>Vehicle:</b> ${safeText(
-              getPublicVehicleName(
-                pi
-              )
-            )}</p>
-
-            <p><b>Confirmed quantity:</b>
-              ${quantity}
-            </p>
-
-            <p><b>Plan:</b> ${safeText(
-              metadataText(
-                metadata,
-                "plan"
-              ) ||
-              "-"
-            )}</p>
-
-            <p><b>Pickup:</b> ${safeText(
-              formatDate(
-                metadataText(
-                  metadata,
-                  "pickup_date"
-                )
-              )
-            )} at ${safeText(
-              metadataText(
-                metadata,
-                "pickup_time"
-              ) ||
-              "-"
-            )}</p>
-
-            <p><b>Drop-off:</b> ${safeText(
-              formatDate(
-                metadataText(
-                  metadata,
-                  "dropoff_date"
-                )
-              )
-            )} at ${safeText(
-              metadataText(
-                metadata,
-                "dropoff_time"
-              ) ||
-              "-"
-            )}</p>
-
-            <p><b>Pickup location:</b> ${safeText(
-              metadataText(
-                metadata,
-                "pickup_location"
-              ) ||
-              "Carrer Galeón 13, Magaluf"
-            )}</p>
-
-            <hr/>
-
-            ${buildDeliveryEmailHtml(deliveryDetails)}
-
-            ${deliveryDetails ? "<hr/>" : ""}
-
-            <h3>Payment summary</h3>
-
-            <p><b>Total rental amount:</b>
-              ${moneyFromCents(
-                deliveryDetails?.rentalAmountCents ?? payment.totalAmount
-              )}
-              ${currency}
-            </p>
-
-            ${deliveryDetails ? `
-              <p><b>Delivery fee:</b>
-                ${moneyFromCents(deliveryDetails.deliveryFeeCents)} ${currency}
-              </p>
-              <p><b>Collection fee:</b>
-                ${moneyFromCents(deliveryDetails.collectionFeeCents)} ${currency}
-              </p>
-              <p><b>Total delivery fees:</b>
-                ${moneyFromCents(deliveryDetails.serviceFeesCents)} ${currency}
-              </p>
-              <p><b>Total amount paid online:</b>
-                ${moneyFromCents(payment.totalAmount)} ${currency}
-              </p>
-            ` : ""}
-
-            <p><b>Amount paid online:</b>
-              ${moneyFromCents(
-                payment.amountPaid
-              )}
-              ${currency}
-            </p>
-
-            ${paymentMessage}
-
-            <hr/>
-
-            <h3>Required documents</h3>
-
-            <ul>
-              <li>Original valid driving licence for every approved driver</li>
-              <li>Passport or national ID</li>
-            </ul>
-
-            <h3>Refundable security deposit</h3>
-
-            <ul>
-              <li>
-                A refundable security deposit of
-                <b>€150 per scooter</b> is required at pickup.
-              </li>
-
-              <li>
-                The security deposit is separate from the rental payment.
-              </li>
-
-              <li>
-                The security deposit must be paid at pickup.
-              </li>
-            </ul>
-
-            <hr/>
-
-            <p>
-              If you have any questions, simply reply to this email
-              or contact us directly.
-            </p>
-
-            <p>
-              We look forward to seeing you.
-            </p>
-
-            <p>
-              <b>Nexa Rentals Team</b><br/>
-              Magaluf, Mallorca, Spain
-            </p>
-          </div>
-        `,
-      });
-
-  if (
-    error
-  ) {
-    throw new Error(
-      `Customer confirmation email failed: ${error.message}`
-    );
-  }
-
-  console.log(
-    "CUSTOMER EMAIL SENT:",
-    data
-  );
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f4f4f4;color:#181818;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;">
+<table role="presentation" class="outer" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f4f4;padding:16px 12px 24px;"><tr><td align="center">
+<table role="presentation" class="email" width="600" cellspacing="0" cellpadding="0" border="0" style="width:600px;max-width:600px;background:#ffffff;">
+<tr><td align="center" style="background:#090909;padding:12px 18px 11px;">
+<img src="https://www.nexarentals.es/images/reallogo.png" width="142" alt="NEXA Rentals" style="display:block;border:0;width:142px;max-width:88%;height:auto;" />
+</td></tr>
+<tr><td align="center" class="gutter" style="padding:21px 42px 11px;background:#fff;">
+<div style="font-size:50px;line-height:1;color:#16a34a;font-weight:400;">✓</div>
+<h1 class="hero-title" style="font-size:30px;letter-spacing:-.9px;line-height:1.2;font-weight:600;margin:5px 0 6px;color:#151515;">${safeText(deliveryDetails ? t.deliverytitle : t.title)}</h1>
+<p style="color:#777;font-size:13px;line-height:1.45;margin:0;">${safeText(deliveryDetails ? t.deliverySub : t.sub)}</p>
+</td></tr>
+<tr><td class="gutter" style="padding:10px 42px 16px;">
+<p style="font-size:14px;line-height:1.55;color:#464646;margin:0;">${safeText(t.hi)} ${safeText(customerName)},<br />${safeText(t.thank)} <strong style="font-weight:600;color:#202020;">NEXA Rentals.</strong> ${safeText(deliveryDetails ? t.deliveryIntro : t.here)}</p>
+</td></tr>
+<tr><td class="gutter" style="padding:0 42px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #dedede;border-bottom:1px solid #dedede;"><tr>
+<td style="padding:12px 0;vertical-align:middle;color:#777;font-size:12px;letter-spacing:.45px;">${safeText(t.ref)}</td>
+<td align="right" style="padding:12px 0;vertical-align:middle;color:#1b1b1b;font-size:16px;font-weight:600;letter-spacing:.35px;">${safeText(bookingId)}</td>
+</tr></table>
+</td></tr>
+<tr><td class="gutter" style="padding:19px 42px 0;">
+<h2 style="font-size:18px;font-weight:600;letter-spacing:-.3px;margin:0 0 12px;color:#161616;">${safeText(t.details)}</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #e7e7e7;">
+<tr><td style="padding:2px 0 9px;vertical-align:middle;">
+<p style="font-size:12px;color:#888;letter-spacing:.3px;margin:0 0 4px;">${safeText(t.booked)}</p>
+<p style="font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.4px;color:#181818;margin:0 0 3px;">${safeText(vehicleName)}</p>
+<p style="font-size:12px;color:#777;line-height:1.45;margin:0;">${quantity} ${safeText(t.scooter)} · ${safeText(planLabel)}</p>
+</td>
+<td align="right" class="scooter-td" width="160" style="width:160px;padding:0 0 6px;vertical-align:middle;">
+${vehicleImageHtml}
+</td></tr></table>
+${detailRows}
+</td></tr>
+<tr><td class="gutter" style="padding:22px 42px 0;">
+<h2 style="font-size:18px;font-weight:600;letter-spacing:-.3px;margin:0 0 10px;color:#161616;">${safeText(t.payment)}</h2>
+${paymentRows}
+</td></tr>
+<tr><td class="gutter" style="padding:22px 42px 0;">
+<h2 style="font-size:18px;font-weight:600;letter-spacing:-.3px;margin:0 0 10px;color:#161616;">${safeText(t.before)}</h2>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+<tr><td style="font-size:13px;color:#555;line-height:1.5;padding:9px 0;border-top:1px solid #e7e7e7;">${safeText(t.docs)}</td></tr>
+<tr><td style="font-size:13px;color:#555;line-height:1.5;padding:9px 0;border-top:1px solid #e7e7e7;">${safeText(deliveryDetails ? t.handover : t.deposit)}</td></tr>
+</table>
+</td></tr>
+<tr><td class="gutter" style="padding:20px 42px 18px;">
+<p style="font-size:13px;line-height:1.5;color:#555;margin:0;">${safeText(t.questions)}<br />${safeText(deliveryDetails ? t.arrive : t.soon)}</p>
+<p style="font-size:13px;line-height:1.5;color:#1b1b1b;margin:9px 0 0;">${safeText(t.team)}</p>
+</td></tr>
+<tr><td align="center" class="gutter" style="padding:14px 42px 17px;border-top:1px solid #ececec;">
+<p class="small" style="font-size:11px;line-height:1.55;color:#858585;margin:0;">NEXA Rentals · Magaluf, Mallorca, Spain<br /><a href="mailto:info@nexarentals.es" style="color:#666;text-decoration:none;">info@nexarentals.es</a> · <a href="tel:+34971482342" style="color:#666;text-decoration:none;">+34 971 482 342</a></p>
+</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
+`;
+  const { data, error } = await resend.emails.send({
+    from: `Nexa Rentals <${getFromEmail()}>`,
+    to: customerEmail,
+    subject: deliveryDetails ? t.deliverytitle : t.title,
+    html
+  });
+  if (error) throw new Error(`Customer confirmation email failed: ${error.message}`);
+  console.log("CUSTOMER EMAIL SENT:",data);
 }
 
 export async function POST(

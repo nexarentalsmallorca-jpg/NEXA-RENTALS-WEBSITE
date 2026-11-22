@@ -923,6 +923,8 @@ export async function POST(
 
         "eur",
 
+      locale: rawLocale,
+
 
 
       customerEmail,
@@ -2342,6 +2344,18 @@ export async function POST(
 
 
           metadata: {
+
+            // Used only for the customer confirmation email language.
+            // Keep all payment, hold, and booking metadata unchanged.
+            booking_locale: (() => {
+              const candidate = String(rawLocale || "en")
+                .trim()
+                .toLowerCase()
+                .split(/[-_]/)[0];
+              return ["en", "es", "de", "fr", "it", "nl", "pl", "sv", "da", "no", "pt", "cs", "uk"].includes(candidate)
+                ? candidate
+                : "en";
+            })(),
 
             bookingId:
 
