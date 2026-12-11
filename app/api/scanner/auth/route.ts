@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { createDeviceToken } from "@/lib/nexaDeviceToken";
 import {
   createPublicKey,
   randomBytes,
@@ -192,11 +193,15 @@ export async function POST(request: NextRequest) {
       }
 
       return reply({
-        ok: true,
-        identityVerified: true,
-        scannerId: updated.id,
-        status: updated.status,
-      });
+  ok: true,
+  identityVerified: true,
+  scannerId: updated.id,
+  status: updated.status,
+  deviceToken:
+    updated.status === "approved"
+      ? createDeviceToken(updated.id, "scanner")
+      : null,
+});
     }
 
     return reply({ ok: false }, 400);

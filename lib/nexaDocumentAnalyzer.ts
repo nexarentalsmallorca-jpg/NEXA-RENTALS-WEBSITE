@@ -485,7 +485,10 @@ export async function analyzeExistingDocuments(
       );
     }
 
-    if (!document.tempPath.startsWith("mobile-sessions/")) {
+    if (
+  !document.tempPath.startsWith("mobile-sessions/") &&
+  !document.tempPath.startsWith("scanner-sessions/")
+) {
       throw new DocumentError(
         "Invalid QR document path.",
         400,
