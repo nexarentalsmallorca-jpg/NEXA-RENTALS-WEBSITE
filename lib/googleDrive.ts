@@ -2085,3 +2085,287 @@ export async function uploadCustomerDocumentsToGoogleDrive({
   }
 }
 
+
+export type NexaDriveDocument = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number | null;
+};
+
+const NEXA_READABLE_DOCUMENT_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "application/pdf",
+]);
+
+function validateNexaDriveId(value: string) {
+  if (
+    typeof value !== "string" ||
+    !/^[a-zA-Z0-9_-]{10,200}$/.test(value)
+  ) {
+    throw new Error("Invalid Google Drive identifier.");
+  }
+
+  return value;
+}
+
+async function verifyNexaCustomerFolder(
+  drive: DriveAny,
+  folderId: string
+) {
+  validateNexaDriveId(folderId);
+
+  const rootId = validateNexaDriveId(
+    cleanEnv(
+      process.env.GOOGLE_DRIVE_CONTRACTS_FOLDER_ID
+    )
+  );
+
+  const result = await drive.files.get({
+    fileId: folderId,
+    fields: "id,mimeType,parents,trashed",
+    supportsAllDrives: true,
+  });
+
+  const folder = result.data;
+
+  if (
+    folder.trashed ||
+    folder.mimeType !==
+      "application/vnd.google-apps.folder" ||
+    !Array.isArray(folder.parents) ||
+    !folder.parents.includes(rootId)
+  ) {
+    throw new Error(
+      "Customer folder authorization failed."
+    );
+  }
+}
+
+export async function listNexaCustomerDocuments(
+  folderId: string
+): Promise<NexaDriveDocument[]> {
+  const drive = await createOAuthDriveClient();
+
+  await verifyNexaCustomerFolder(
+    drive,
+    folderId
+  );
+
+  const documents: NexaDriveDocument[] = [];
+
+  let pageToken: string | undefined;
+
+  do {
+    const response = await drive.files.list({
+      q: `'${folderId}' in parents and trashed = false`,
+      fields:
+        "nextPageToken,files(id,name,mimeType,size)",
+      pageSize: 100,
+      pageToken,
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+    });
+
+    for (const file of response.data.files ?? []) {
+      if (
+        !file.id ||
+        !file.name ||
+        !NEXA_READABLE_DOCUMENT_TYPES.has(
+          file.mimeType
+        )
+      ) {
+        continue;
+      }
+
+      documents.push({
+        id: file.id,
+        name: file.name,
+        mimeType: file.mimeType,
+        size: file.size
+          ? Number(file.size)
+          : null,
+      });
+    }
+
+    pageToken =
+      response.data.nextPageToken || undefined;
+  } while (pageToken);
+
+  return documents;
+}
+
+export async function readNexaCustomerDocument(
+  folderId: string,
+  fileId: string
+) {
+  validateNexaDriveId(folderId);
+  validateNexaDriveId(fileId);
+
+  const drive = await createOAuthDriveClient();
+
+  await verifyNexaCustomerFolder(
+    drive,
+    folderId
+  );
+
+  const result = await drive.files.get({
+    fileId,
+    fields:
+      "id,name,mimeType,size,parents,trashed",
+    supportsAllDrives: true,
+  });
+
+  const file = result.data;
+
+  if (
+    file.trashed ||
+    !Array.isArray(file.parents) ||
+    !file.parents.includes(folderId) ||
+    !NEXA_READABLE_DOCUMENT_TYPES.has(
+      file.mimeType
+    )
+  ) {
+    throw new Error(
+      "Document authorization failed."
+    );
+  }
+
+  const size = Number(file.size);
+
+  const MAX_DOCUMENT_BYTES =
+    20 * 1024 * 1024;
+
+  if (
+    !Number.isSafeInteger(size) ||
+    size <= 0 ||
+    size > MAX_DOCUMENT_BYTES
+  ) {
+    throw new Error(
+      "Unsupported document size."
+    );
+  }
+
+  const response = await drive.files.get(
+    {
+      fileId,
+      alt: "media",
+      supportsAllDrives: true,
+    },
+    {
+      responseType: "arraybuffer",
+    }
+  );
+
+  const buffer = Buffer.from(
+    response.data as ArrayBuffer
+  );
+
+  if (
+    buffer.length === 0 ||
+    buffer.length > MAX_DOCUMENT_BYTES
+  ) {
+    throw new Error(
+      "Invalid document content."
+    );
+  }
+
+  return {
+    id: fileId,
+    name: file.name || "document",
+    mimeType: file.mimeType,
+    buffer,
+  };
+}
+
+export async function findNexaHistoricalCustomerFolder({
+  contractNumber,
+  customerName,
+  pickupDate,
+  vehicleCode,
+}: {
+  contractNumber: string;
+  customerName: string;
+  pickupDate: string;
+  vehicleCode: string;
+}): Promise<string | null> {
+  const contract = contractNumber.trim().toUpperCase();
+  const code = vehicleCode.trim().toUpperCase();
+
+  if (
+    !/^NX-\d{5}$/.test(contract) ||
+    !/^N\d+$/.test(code) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(pickupDate) ||
+    !customerName.trim()
+  ) {
+    return null;
+  }
+
+  const rootId = validateNexaDriveId(
+    cleanEnv(process.env.GOOGLE_DRIVE_CONTRACTS_FOLDER_ID)
+  );
+
+  const drive = await createOAuthDriveClient();
+
+  const expectedSuffix = sanitizeDriveName(
+    `${contract}_${pickupDate}_${customerName}_${code}`
+  ).toLowerCase();
+
+  const matches = new Set<string>();
+  let pageToken: string | undefined;
+
+  do {
+    const response = await drive.files.list({
+      q: [
+        `'${rootId}' in parents`,
+        "trashed = false",
+        "mimeType = 'application/vnd.google-apps.folder'",
+        `name contains '${contract}'`,
+      ].join(" and "),
+      fields: "nextPageToken,incompleteSearch,files(id,name)",
+      pageSize: 100,
+      pageToken,
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+    });
+
+    if (response.data.incompleteSearch) {
+      return null;
+    }
+
+    for (const folder of response.data.files ?? []) {
+      if (!folder.id || !folder.name) continue;
+
+      const name = folder.name.toLowerCase();
+
+      const prefix = name.match(
+        /^z_\d{8}_\d{6}_/
+      );
+
+      if (!prefix) continue;
+
+      if (name.slice(prefix[0].length) !== expectedSuffix) {
+        continue;
+      }
+
+      matches.add(folder.id);
+    }
+
+    pageToken =
+      response.data.nextPageToken || undefined;
+  } while (pageToken);
+
+  if (matches.size !== 1) {
+    return null;
+  }
+
+  const folderId = Array.from(matches)[0];
+
+  await verifyNexaCustomerFolder(drive, folderId);
+
+  return folderId;
+}
