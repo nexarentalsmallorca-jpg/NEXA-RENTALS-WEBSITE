@@ -61,7 +61,7 @@ export async function requireScannerEmployee(
 
   if (!token || token.length > 1024) {
     throw new ScannerAuthorizationError(
-      "Employee login required.", 401
+      "Login required.", 401
     );
   }
 
@@ -80,10 +80,29 @@ export async function requireScannerEmployee(
 
   if (error || !session) {
     throw new ScannerAuthorizationError(
-      "Employee session expired.", 401
+      "Login session expired.", 401
     );
   }
 
+  // Verify the existing NEXA owner account.
+  if (session.owner_user_id) {
+    const ownerId =
+      process.env.NEXA_MOBILE_OWNER_USER_ID?.trim();
+
+    if (
+      !ownerId ||
+      session.owner_user_id !== ownerId ||
+      session.employee_id !== null
+    ) {
+      throw new ScannerAuthorizationError(
+        "Owner access revoked."
+      );
+    }
+
+    return session;
+  }
+
+  // Verify employee account permissions.
   const { data: employee } = await supabaseAdmin
     .from("nexa_employees")
     .select("id,status,session_version")
@@ -139,16 +158,37 @@ export async function requireActiveScanSession(
 
   if (!employeeSession) {
     throw new ScannerAuthorizationError(
-      "Employee session unavailable."
+      "Login session unavailable."
     );
   }
 
-  const { data: employee } = await supabaseAdmin
-    .from("nexa_employees")
-    .select("id,status,session_version")
-    .eq("id", employeeSession.employee_id)
-    .eq("status", "active")
-    .maybeSingle();
+  let identityAuthorized = false;
+
+  // Owner authorization.
+  if (employeeSession.owner_user_id) {
+    const ownerId =
+      process.env.NEXA_MOBILE_OWNER_USER_ID?.trim();
+
+    identityAuthorized =
+      Boolean(ownerId) &&
+      employeeSession.owner_user_id === ownerId &&
+      employeeSession.employee_id === null;
+
+  } else {
+
+    // Employee authorization.
+    const { data: employee } = await supabaseAdmin
+      .from("nexa_employees")
+      .select("id,status,session_version")
+      .eq("id", employeeSession.employee_id)
+      .eq("status", "active")
+      .maybeSingle();
+
+    identityAuthorized =
+      Boolean(employee) &&
+      employee?.session_version ===
+        employeeSession.session_version;
+  }
 
   const { data: scanner } = await supabaseAdmin
     .from("nexa_scanners")
@@ -165,8 +205,7 @@ export async function requireActiveScanSession(
     .maybeSingle();
 
   if (
-    !employee ||
-    employee.session_version !== employeeSession.session_version ||
+    !identityAuthorized ||
     !scanner ||
     !workstation ||
     scanner.workstation_id !== workstation.id

@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
 
     if (
       !username ||
-      username.length > 40 ||
+     username.length > 254 ||
       !password ||
       Buffer.byteLength(password, "utf8") > 72
     ) {
@@ -49,6 +49,100 @@ export async function POST(request: NextRequest) {
         ok: false,
         error: "Invalid username or password."
       }, 401);
+    }
+
+    // Owner login using the existing mobile account.
+    if (username.includes("@")) {
+      const ownerId =
+        process.env.NEXA_MOBILE_OWNER_USER_ID?.trim();
+
+      const url =
+        process.env.NEXT_PUBLIC_SUPABASE_URL ||
+        process.env.SUPABASE_URL;
+
+      const key =
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+      if (!ownerId || !url || !key) {
+        return reply({
+          ok: false,
+          error: "Owner authentication unavailable."
+        }, 503);
+      }
+
+      const auth = createClient(url, key, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false
+        }
+      });
+
+      const { data: login, error: loginError } =
+        await auth.auth.signInWithPassword({
+          email: username,
+          password
+        });
+
+      const authorized =
+        !loginError &&
+        login.user?.id === ownerId &&
+        Boolean(login.user?.email_confirmed_at);
+
+      if (login.session) {
+        await auth.auth.signOut({ scope: "local" });
+      }
+
+      if (!authorized) {
+        return reply({
+          ok: false,
+          error: "Invalid owner credentials."
+        }, 401);
+      }
+
+      const employeeToken =
+        randomBytes(48).toString("base64url");
+
+      const tokenHash = createHash("sha256")
+        .update(employeeToken)
+        .digest("hex");
+
+      const expiresAt = new Date(
+        Date.now() + 12 * 60 * 60 * 1000
+      ).toISOString();
+
+      const { error: sessionError } =
+        await supabaseAdmin
+          .from("nexa_employee_sessions")
+          .insert({
+            employee_id: null,
+            owner_user_id: ownerId,
+            workstation_id: workstation.id,
+            token_hash: tokenHash,
+            session_version: 1,
+            expires_at: expiresAt,
+            last_seen_at: new Date().toISOString()
+          });
+
+      if (sessionError) {
+        return reply({
+          ok: false,
+          error: "Could not create owner session."
+        }, 503);
+      }
+
+      return reply({
+        ok: true,
+        role: "owner",
+        employeeToken,
+        expiresAt,
+        employee: {
+          id: ownerId,
+          nickname: "Owner",
+          username,
+          role: "owner"
+        }
+      });
     }
 
     const { data: employee } = await supabaseAdmin
